@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum-Safe File Vault</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Quantum-Safe File Vault</h1>
+  <nav>
+    <button id="tab-files" class="tab" aria-current="page">Files</button>
+    <button id="tab-lab" class="tab">Attack lab</button>
+  </nav>
+  <div id="who" hidden><span id="user"></span> <button id="logout" class="quiet">Sign out</button></div>
+</header>
+<p id="message" role="status"></p>
+
+<main id="files-view">
+  <form id="sign-in" hidden>
+    <h2>Sign in or make an account</h2>
+    <label>Name <input id="name" autocomplete="username" required></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+    <p class="hint">At least 12 characters. It can't be reset, because the vault never stores it.</p>
+    <div class="row"><button>Sign in</button> <button type="button" id="signup" class="quiet">Make an account</button></div>
+  </form>
+  <section id="vault" hidden>
+    <div class="row between">
+      <h2>Your files</h2>
+      <label class="button">Add a file<input id="file" type="file"></label>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Name</th><th>Owner</th><th>Who can open it</th><th><span class="sr">Actions</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p id="empty">No files yet. Add one and it's locked before it's saved.</p>
+    <p class="hint">Your key fingerprint: <code id="fingerprint"></code>. Someone sharing with you can compare it to be sure it's you.</p>
+  </section>
+</main>
+
+<main id="lab-view" hidden>
+  <h2>Break a toy key with a quantum algorithm</h2>
+  <p>This runs Shor's algorithm in a quantum simulator, then attacks an old-style vault and this one. It uses throwaway files, not yours.</p>
+  <div class="row">
+    <label>Toy key N <select id="n"><option>15</option><option selected>21</option><option>33</option><option>35</option></select></label>
+    <button id="run">Run the attack</button>
+  </div>
+  <section id="lab-result" hidden>
+    <h3>1. The toy key</h3>
+    <p id="toy"></p>
+    <figure><svg id="chart" role="img" aria-label="How often each number was measured"></svg>
+      <figcaption>Each bar is a number the simulated quantum computer measured. The tall, evenly spaced bars give away the secret.</figcaption></figure>
+    <h3>2. Full-size vaults</h3>
+    <p>No quantum computer can break full-size keys yet, so here the attacker is simply handed the old-style private keys.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Vault</th><th>Files the attacker opened</th></tr></thead>
+      <tbody id="compare"></tbody>
+    </table></div>
+    <p class="hint">The last row shows the attack code works, so the zero above it means something.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "note": "First score, with the checks exactly as first committed. The checks were then improved for the two misses.",
+  "caught": 18,
+  "total": 20,
+  "missed": ["old_suites_still_accepted", "predictable_file_keys"]
+}

@@ -1,0 +1,309 @@
+{
+  "machine": "Linux x86_64, Python 3.13.18",
+  "attack": {
+    "files": 100,
+    "old_vault_opened": 100,
+    "new_vault_opened": 0,
+    "control_opened_with_mlkem_key_too": 100,
+    "owner_can_still_open": 100
+  },
+  "quantum": [
+    {
+      "n": 15,
+      "found": [
+        3,
+        5
+      ],
+      "file_opened": true,
+      "a": 4,
+      "qubits": 12,
+      "shots": 1000,
+      "success_rate": 0.484,
+      "random_guess_rate": 0.16015625
+    },
+    {
+      "n": 21,
+      "found": [
+        3,
+        7
+      ],
+      "file_opened": true,
+      "a": 10,
+      "qubits": 15,
+      "shots": 1000,
+      "success_rate": 0.354,
+      "random_guess_rate": 0.05078125
+    },
+    {
+      "n": 33,
+      "found": [
+        3,
+        11
+      ],
+      "file_opened": true,
+      "a": 5,
+      "qubits": 18,
+      "shots": 1000,
+      "success_rate": 0.399,
+      "random_guess_rate": 0.03076171875
+    },
+    {
+      "n": 35,
+      "found": [
+        5,
+        7
+      ],
+      "file_opened": true,
+      "a": 8,
+      "qubits": 18,
+      "shots": 1000,
+      "success_rate": 0.496,
+      "random_guess_rate": 0.06689453125
+    }
+  ],
+  "cost": [
+    {
+      "file_bytes": 1000,
+      "old": {
+        "extra_bytes": 540,
+        "open_ms": 0.526,
+        "save_ms": 1.287
+      },
+      "new": {
+        "extra_bytes": 7960,
+        "open_ms": 0.465,
+        "save_ms": 1.842
+      }
+    },
+    {
+      "file_bytes": 1000000,
+      "old": {
+        "extra_bytes": 540,
+        "open_ms": 1.855,
+        "save_ms": 3.879
+      },
+      "new": {
+        "extra_bytes": 7960,
+        "open_ms": 3.389,
+        "save_ms": 6.122
+      }
+    }
+  ],
+  "checks_passed": 13,
+  "checks_total": 13,
+  "checks": {
+    "files_come_back": null,
+    "quantum_attacker_gets_nothing": null,
+    "changes_are_noticed": null,
+    "reader_cannot_rewrite_a_file": null,
+    "files_cannot_be_swapped": null,
+    "strangers_are_kept_out": null,
+    "removed_readers_are_locked_out": null,
+    "cannot_be_forced_back": null,
+    "upgrade_is_complete": null,
+    "stolen_disk_shows_nothing": null,
+    "passwords_matter": null,
+    "keys_are_fresh": null,
+    "web_app_keeps_people_apart": null
+  },
+  "first_round": {
+    "note": "First score, with the checks exactly as first committed. The checks were then improved for the two misses.",
+    "caught": 18,
+    "total": 20,
+    "missed": [
+      "old_suites_still_accepted",
+      "predictable_file_keys"
+    ]
+  },
+  "mutants": {
+    "caught": 20,
+    "total": 20,
+    "each": [
+      {
+        "name": "mlkem_is_decoration",
+        "mistake": "Creates the ML-KEM key but never uses it",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "quantum_attacker_gets_nothing": "old-style keys alone opened files",
+          "upgrade_is_complete": "old-style keys still open upgraded files"
+        }
+      },
+      {
+        "name": "old_style_copy_kept",
+        "mistake": "Keeps a second copy of each file key, locked the old way, 'for compatibility'",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "upgrade_is_complete": "old-style keys still open upgraded files"
+        }
+      },
+      {
+        "name": "old_suites_still_accepted",
+        "mistake": "Accepts files that ask for the old encryption, if their signature is fine",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "cannot_be_forced_back": "a complete old-suite file was accepted"
+        }
+      },
+      {
+        "name": "upgrade_leaves_old_files",
+        "mistake": "The upgrade copies files over but never deletes the old ones",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "upgrade_is_complete": "old copies were left behind"
+        }
+      },
+      {
+        "name": "upgrade_leaves_temp_files",
+        "mistake": "The upgrade writes readable temporary files and forgets them",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "upgrade_is_complete": "the move left readable text on the disk"
+        }
+      },
+      {
+        "name": "key_from_file_id",
+        "mistake": "Makes the file key from the file's id instead of at random",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "quantum_attacker_gets_nothing": "old-style keys alone opened files",
+          "removed_readers_are_locked_out": "a removed reader's saved key still works",
+          "upgrade_is_complete": "old-style keys still open upgraded files"
+        }
+      },
+      {
+        "name": "one_key_for_everything",
+        "mistake": "Uses one file key for every file",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "removed_readers_are_locked_out": "a removed reader's saved key still works",
+          "keys_are_fresh": "a file key was used twice"
+        }
+      },
+      {
+        "name": "nonce_never_changes",
+        "mistake": "Uses the same nonce every time",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "keys_are_fresh": "a nonce was used twice"
+        }
+      },
+      {
+        "name": "short_file_keys",
+        "mistake": "Makes 128-bit file keys",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "keys_are_fresh": "a file key is shorter than 256 bits"
+        }
+      },
+      {
+        "name": "predictable_file_keys",
+        "mistake": "Makes file keys with only 16 random bits, padded to full length",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "keys_are_fresh": "some bits of the file key never change"
+        }
+      },
+      {
+        "name": "private_keys_in_the_open",
+        "mistake": "Stores private keys without locking them",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "stolen_disk_shows_nothing": "the private mldsa key is readable on the disk"
+        }
+      },
+      {
+        "name": "file_names_in_the_open",
+        "mistake": "Stores file names as plain text, for faster searching",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "stolen_disk_shows_nothing": "file names are readable on the disk"
+        }
+      },
+      {
+        "name": "cheap_passwords",
+        "mistake": "Makes password guessing cheap",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "passwords_matter": "password guessing is too cheap"
+        }
+      },
+      {
+        "name": "signatures_ignored",
+        "mistake": "Never checks signatures",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "changes_are_noticed": "a changed signature was accepted",
+          "reader_cannot_rewrite_a_file": "a reader rewrote the owner's file"
+        }
+      },
+      {
+        "name": "signature_skips_contents",
+        "mistake": "Signs the file's details but not its contents",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "reader_cannot_rewrite_a_file": "a reader rewrote the owner's file"
+        }
+      },
+      {
+        "name": "file_id_not_checked",
+        "mistake": "Never checks that a file is the one that was asked for",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "files_cannot_be_swapped": "one file and its key were passed off as another"
+        }
+      },
+      {
+        "name": "owner_not_checked",
+        "mistake": "Lets any reader share, remove readers and delete",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "strangers_are_kept_out": "bob shared a file they don't own"
+        }
+      },
+      {
+        "name": "removal_keeps_the_key",
+        "mistake": "Removing a reader only hides the file from them",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "removed_readers_are_locked_out": "a removed reader's saved key still works"
+        }
+      },
+      {
+        "name": "sign_out_does_nothing",
+        "mistake": "Signing out clears the browser but leaves the session open",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "web_app_keeps_people_apart": "a session still worked after signing out"
+        }
+      },
+      {
+        "name": "no_lockout",
+        "mistake": "Never slows down password guessing",
+        "caught": true,
+        "still_works_for_users": true,
+        "caught_by": {
+          "web_app_keeps_people_apart": "passwords can be guessed without a pause"
+        }
+      }
+    ]
+  }
+}

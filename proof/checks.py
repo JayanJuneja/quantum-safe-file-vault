@@ -13,6 +13,7 @@ import tempfile
 from collections.abc import Callable
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 
 from vault import crypto
 from vault.crypto import VaultError
@@ -160,6 +161,23 @@ def cannot_be_forced_back(w: World) -> None:
     message = w.vault._file_message(crypto.canonical(header), *body)
     w.sql("UPDATE files SET signature=? WHERE id=?", crypto.sign(w.ann.identity, message), file_id)
     must_refuse(lambda: w.vault.open(w.ann, file_id), "older encryption was accepted because it was signed")
+    # A complete, properly signed file that only differs in its suite. Added after the
+    # first round: above, the lock itself failed, which hid a missing suite check.
+    with patch.object(crypto, "SUITE", "RSA2048-AES256GCM"):
+        whole = w.vault.upload(w.ann, "old.txt", b"old style")
+        old_context = crypto._wrap_context(whole, 1, "ann")
+    must(old_context != crypto._wrap_context(whole, 1, "ann"), "the key's lock doesn't name the encryption used")
+    _relock_share(w, whole)
+    must_refuse(lambda: w.vault.open(w.ann, whole), "a complete old-suite file was accepted")
+
+
+def _relock_share(w: World, file_id: str) -> None:
+    """Give an old-suite file a current key entry, so only the suite check can refuse it."""
+    with patch.object(crypto, "SUITE", "RSA2048-AES256GCM"):
+        wrapped = w.sql("SELECT wrapped_key FROM shares WHERE file_id=?", file_id)[0][0]
+        key = crypto.unwrap_key(wrapped, w.ann.identity, file_id, 1, "ann")
+    with w.vault._db() as db:
+        w.vault._add_reader(db, w.ann, file_id, 1, key, "ann")
 
 
 def upgrade_is_complete(w: World) -> None:
@@ -199,6 +217,14 @@ def keys_are_fresh(w: World) -> None:
     keys = [w.vault._unlock(w.ann, i)[2] for i in ids]
     must(len(set(keys)) == 20, "a file key was used twice")
     must(all(len(k) == 32 for k in keys), "a file key is shorter than 256 bits")
+    # Added after the first round. Over 64 keys, every one of the 256 bits should be
+    # both 0 and 1 at some point. This catches fixed bits, not every weak generator.
+    many = [int.from_bytes(crypto.new_file_key(), "big") for _ in range(64)]
+    ever_one = ever_zero = 0
+    for key in many:
+        ever_one |= key
+        ever_zero |= ~key & (2**256 - 1)
+    must(ever_one & ever_zero == 2**256 - 1, "some bits of the file key never change")
     sealed = w.sql("SELECT sealed_name, sealed_body FROM files")
     nonces = [blob[:12] for row in sealed for blob in row]
     must(len(set(nonces)) == len(nonces), "a nonce was used twice")
